@@ -2,7 +2,7 @@
 set -euo pipefail
 
 # D-082: 3D authoring chooses its route by model complexity: Claude in Blender for very simple shapes,
-# the Codex loop (gpt-6.1-sol reference images and gpt-6-astra models, both xhigh) for simple models and
+# the Codex loop (gpt-6.1-sol reference images and gpt-6.3-astra models, both xhigh, D-109) for simple models and
 # simple part motion, and Tripo in the browser for complex or skeleton-rigged models. The skill and every
 # guidance document must keep that route and must not reintroduce the superseded Tripo-by-default rule
 # (D-071) or the gpt-6-astra-only rule (D-032).
@@ -38,7 +38,7 @@ required = {
         "D-082 and `AGENTS.md` take precedence over the shared skill",
         "stop as `blocked:environment` before authoring",
         "Codex `gpt-6.1-sol` with reasoning effort `xhigh`",
-        "Codex `gpt-6-astra` with reasoning effort `xhigh`",
+        "Codex `gpt-6.3-astra` with reasoning effort `xhigh`",
         "`blocked:environment`; never substitute another model",
         "At most 5 rounds",
         "switch to Tripo",
@@ -59,20 +59,27 @@ required = {
         "[3D Asset skill](.agents/skills/ios-design-3d-asset/SKILL.md)に従い、経路をモデルの複雑さで選ぶ（D-082）",
         "ごく単純な形はClaudeがBlenderで直接作れる",
         "`gpt-6.1-sol`（reasoning effort `xhigh`）",
-        "`gpt-6-astra`（reasoning effort `xhigh`）",
+        "`gpt-6.3-astra`（reasoning effort `xhigh`）",
         "骨格で動くモデルだけを、ユーザーまたはClaudeがブラウザでTripoを操作して作る",
         "Tripoのログイン、プランや課金の変更、認証情報の入力はユーザーが行い",
         "クレジットを使う操作は毎回ユーザーの承認を得る",
         "authoringの経路を記録する",
     ),
-    "docs/README.md": ("D-082", "Tripo", "`gpt-6.1-sol`（reasoning effort `xhigh`）", "`gpt-6-astra`（reasoning effort `xhigh`）"),
-    "docs/workflow.md": ("### 2.3 3D authoring route", "D-082", "Tripo", "`gpt-6.1-sol`（reasoning effort `xhigh`）", "`gpt-6-astra`（reasoning effort `xhigh`）", "5回まで"),
-    "docs/verification.md": ("authoringの経路（`claude`、`codex`", "`tripo`", "D-082"),
-    "specs/acceptance.md": ("Tripo", "`gpt-6-astra`（reasoning effort `xhigh`）", "authoringの経路", "D-082"),
-    "specs/architecture.md": ("Tripo", "`gpt-6-astra`（reasoning effort `xhigh`）", "D-082"),
-    "specs/product.md": ("### 5.1 3Dモデル制作方針", "Tripo", "D-082", "5回まで", "三角形5,000以下", "三角形30,000以下"),
-    "specs/decisions.md": ("## D-082: 3Dモデルの作成経路を、モデルの複雑さで選ぶ", "Related Issue: #318"),
+    "docs/README.md": ("D-082", "Tripo", "`gpt-6.1-sol`（reasoning effort `xhigh`）", "`gpt-6.3-astra`（reasoning effort `xhigh`）"),
+    "docs/workflow.md": ("### 2.3 3D authoring route", "D-082", "Tripo", "`gpt-6.1-sol`（reasoning effort `xhigh`）", "`gpt-6.3-astra`（reasoning effort `xhigh`）", "5回まで"),
+    "docs/verification.md": ("authoringの経路（`claude`、`codex`", "Codex `gpt-6.1-sol`と`gpt-6.3-astra`", "`tripo`", "D-082"),
+    "specs/acceptance.md": ("Tripo", "`gpt-6.3-astra`（reasoning effort `xhigh`）", "authoringの経路", "D-082"),
+    "specs/architecture.md": ("Tripo", "`gpt-6.3-astra`（reasoning effort `xhigh`）", "D-082"),
+    "specs/product.md": ("### 5.1 3Dモデル制作方針", "Tripo", "D-082", "`gpt-6.1-sol`（reasoning effort `xhigh`）", "`gpt-6.3-astra`（reasoning effort `xhigh`）", "5回まで", "三角形5,000以下", "三角形30,000以下"),
+    "specs/decisions.md": (
+        "## D-082: 3Dモデルの作成経路を、モデルの複雑さで選ぶ", "Related Issue: #318",
+        "## D-109: 3DモデルをCodexの経路で作るmodelを`gpt-6.3-astra`にする", "Related Issue: #569",
+    ),
 }
+
+# D-109: the model that builds a Codex-route model is `gpt-6.3-astra`. The guidance must not name the
+# earlier `gpt-6-astra` (specs/decisions.md keeps it as history). `gpt-6.1-sol` stays the reference-image model.
+retired_model = "gpt-6-astra"
 
 # Phrases of the superseded D-032 exclusivity. specs/decisions.md keeps D-032 as history.
 forbidden = (
@@ -133,6 +140,8 @@ for relative, anchors in required.items():
     for phrase in forbidden:
         if phrase in text:
             failures.append(f"{relative} keeps superseded 3D rule {phrase!r}")
+    if retired_model in text:
+        failures.append(f"{relative} still names the retired 3D model {retired_model!r} (D-109)")
 
 if failures:
     print("\n".join(failures), file=sys.stderr)

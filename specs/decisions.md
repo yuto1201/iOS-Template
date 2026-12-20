@@ -1325,3 +1325,17 @@
   - そのruleは、このtest自身のpathをprefixとして覆う（`paths`は空）。導入したアプリではこのtestはtemplate-onlyで存在せず、計画はtemplate-onlyのruleのpathを外すため、pathで覆うとruleが空になり計画が止まる（#565で確かめた）。prefixは外されないので、導入したアプリでもruleは空にならず、新しいdomainはtestのないdomainとして扱われる。
 - Consequence: 導入したアプリでの準備のtestの再実行は、テンプレートの取り込みのIssueごとには確かめず、リリース前の全件で確かめる。その間に壊れた場合は、全件で見つかり、その時点で直す。ほかのtestを同じ方法で移すときは、そのIssueで測った時間と理由を記録して、この決定に足す。
 - Related Issue: #565（ユーザーの選択：2026-11-16「Release-only tier」）、#564
+
+## D-109: 3DモデルをCodexの経路で作るmodelを`gpt-6.3-astra`にする
+
+- Date: 2026-12-20
+- Status: 確定
+- Supersedes: D-082のうち、Codexの経路でモデルを作るmodelを`gpt-6-astra`とすること。D-095のうち、Tripoで書き出したGLBの細かな修正を`gpt-6-astra`へ頼むこと。D-082のほかの部分（経路をモデルの複雑さで選ぶこと、参照画像のmodelを`gpt-6.1-sol`とすること、reasoning effort `xhigh`、ラウンドの上限、modelが使えないときに別のmodelへ代えず`blocked:environment`で止まること、Tripoのログイン・課金・認証情報はユーザーが行い、クレジットを使う操作は毎回承認を得ること、どの経路でも検証と経路の記録を行うこと）と、D-095のほかの部分は維持する。D-082とD-095の過去の文面は書き換えない。
+- Context: ユーザーは2026-12-20に、3Dの作業で主に使うmodelを`gpt-6.3-astra`にすると決め、同じ日に「iOS-Template の規約も gpt-6-astra から 6.3 に変えて」と指示した。同じ日に`yuto1201/Tool-3D-Create`の`projects/stock/2026-12-20-toolbox/`で、ふたが開く工具箱（4,996三角形、GLBとUSDZ、1秒の動き）を`gpt-6.3-astra`のreasoning effort `xhigh`で作り、1回目のモデルでGLBとUSDZの検証とClaudeの評価に合格し、ユーザーが見た目を承認した。このMacの共通スキル（`design-3d-asset`、`3d-asset-gpt6-astra`、`3d-asset-tripo3d`）の既定は、同じ日に`gpt-6.3-astra`へ変えた（`yuto1201/Agent-Skills`のbe1d10a）。このリポジトリではD-082とD-089により、このリポジトリの規約が優先するため、規約も合わせる。
+- Decision:
+  - Codexの経路でモデルを作るmodel、およびTripoの経路で細かな修正を頼むmodelを、Codexの`gpt-6.3-astra`（reasoning effort `xhigh`）とする。
+  - 参照画像と反対モデルレビューのmodel（`gpt-6.1-sol`）、経路の選び方、上限、安全のルールは変えない。
+  - `AGENTS.md`の3Dの1文、`ios-design-3d-asset`、`docs/`と`specs/`の案内のmodelの名前を合わせ、`tools/tests/test-ios-design-3d-asset-skill.sh`は案内に`gpt-6-astra`が残っていないことを確かめる。
+- Verification: 確かめたのは上の工具箱の1件（GLBとUSDZの形式検証、Claudeの評価、ユーザーの見た目の承認）だけである。アプリへの組み込み、RealityKitでの表示、Tripoのモデルの`gpt-6.3-astra`での修正は確かめていない。
+- Consequence: `gpt-6-astra`で作った既存のassetは作り直さない。派生アプリへはテンプレートの取り込みで届ける。`tools/tests/test-adopted-app-imported-tests.sh`の見本のアプリの語の一覧に残る`gpt-6-astra`は、同じ行を`D-082`と`Tripo`でも選ぶため結果が変わらず、次にこのtestを変えるIssueで合わせる。
+- Related Issue: #569
