@@ -1325,3 +1325,15 @@
   - そのruleは、このtest自身のpathをprefixとして覆う（`paths`は空）。導入したアプリではこのtestはtemplate-onlyで存在せず、計画はtemplate-onlyのruleのpathを外すため、pathで覆うとruleが空になり計画が止まる（#565で確かめた）。prefixは外されないので、導入したアプリでもruleは空にならず、新しいdomainはtestのないdomainとして扱われる。
 - Consequence: 導入したアプリでの準備のtestの再実行は、テンプレートの取り込みのIssueごとには確かめず、リリース前の全件で確かめる。その間に壊れた場合は、全件で見つかり、その時点で直す。ほかのtestを同じ方法で移すときは、そのIssueで測った時間と理由を記録して、この決定に足す。
 - Related Issue: #565（ユーザーの選択：2026-11-16「Release-only tier」）、#564
+
+## D-109: 3Dモデルを作るCodexのmodelを、gpt-6.3-astraに変える
+
+- Date: 2026-12-20
+- Status: 確定
+- Supersedes: D-082とD-095のうち、Codexの経路でモデルを作るmodelと、Tripoの経路で細かな修正を頼むmodelを`gpt-6-astra`とした部分だけを置き換える。経路の選び方、参照画像のmodel（`gpt-6.1-sol`）、reasoning effort `xhigh`、繰り返しの上限、使えないときに別のmodelへ置き換えず`blocked:environment`で止めること、Tripoの安全のルール、アプリでの合格の目安、証拠の記録は維持する。
+- Context: ユーザーは2026-12-20に、3Dの作業で主に使うmodelを`gpt-6.3-astra`にすると決めた。同じ日に作業場所（`yuto1201/Tool-3D-Create`の`projects/stock/2026-12-20-toolbox/`）で、ふたが開く工具箱（4,996三角形、GLBとUSDZ、1秒の動き）を`gpt-6.3-astra`のreasoning effort `xhigh`で作り、1回目のモデルでGLBとUSDZの検証とClaudeの評価に合格し、ユーザーが見た目を承認した。codex-cli 0.179.0とBlender 5.3.0を使った。確かめたのはこの1件で、アプリ、RealityKitでの表示、Tripoのモデルの修正は確かめていない。ユーザーは同日、共通スキルとこのテンプレートの規約も`gpt-6-astra`から`gpt-6.3-astra`に変えるよう指示した。
+- Decision:
+  - D-082の`codex`の経路のモデルと、`tripo`の経路の細かな修正は、Codexの`gpt-6.3-astra`（reasoning effort `xhigh`）が作る。
+  - 参照画像と画風の基準の画像は、これまでどおりCodexの`gpt-6.1-sol`（reasoning effort `xhigh`）が作る。
+- Consequence: `AGENTS.md`、`ios-design-3d-asset` skill、`docs/README.md`、`docs/workflow.md` §2.3、`docs/verification.md`、`specs/product.md` §5.1、`specs/acceptance.md`、`specs/architecture.md`のmodelの名前を合わせる。`gpt-6-astra`で作った既存のassetは作り直さない。派生アプリは、テンプレートの取り込み（D-074、D-078）までは自分の規約の`gpt-6-astra`を使う。
+- Related Issue: #569（ユーザーの指示：2026-12-20「iOS-Template の規約も gpt-6-astra から 6.3 に変えて」）

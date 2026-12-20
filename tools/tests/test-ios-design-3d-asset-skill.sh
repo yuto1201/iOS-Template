@@ -1,8 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 
-# D-082: 3D authoring chooses its route by model complexity: Claude in Blender for very simple shapes,
-# the Codex loop (gpt-6.1-sol reference images and gpt-6-astra models, both xhigh) for simple models and
+# D-082, D-109: 3D authoring chooses its route by model complexity: Claude in Blender for very simple shapes,
+# the Codex loop (gpt-6.1-sol reference images and gpt-6.3-astra models, both xhigh) for simple models and
 # simple part motion, and Tripo in the browser for complex or skeleton-rigged models. The skill and every
 # guidance document must keep that route and must not reintroduce the superseded Tripo-by-default rule
 # (D-071) or the gpt-6-astra-only rule (D-032).
@@ -38,7 +38,7 @@ required = {
         "D-082 and `AGENTS.md` take precedence over the shared skill",
         "stop as `blocked:environment` before authoring",
         "Codex `gpt-6.1-sol` with reasoning effort `xhigh`",
-        "Codex `gpt-6-astra` with reasoning effort `xhigh`",
+        "Codex `gpt-6.3-astra` with reasoning effort `xhigh`",
         "`blocked:environment`; never substitute another model",
         "At most 5 rounds",
         "switch to Tripo",
@@ -59,19 +59,19 @@ required = {
         "[3D Asset skill](.agents/skills/ios-design-3d-asset/SKILL.md)に従い、経路をモデルの複雑さで選ぶ（D-082）",
         "ごく単純な形はClaudeがBlenderで直接作れる",
         "`gpt-6.1-sol`（reasoning effort `xhigh`）",
-        "`gpt-6-astra`（reasoning effort `xhigh`）",
+        "`gpt-6.3-astra`（reasoning effort `xhigh`）",
         "骨格で動くモデルだけを、ユーザーまたはClaudeがブラウザでTripoを操作して作る",
         "Tripoのログイン、プランや課金の変更、認証情報の入力はユーザーが行い",
         "クレジットを使う操作は毎回ユーザーの承認を得る",
         "authoringの経路を記録する",
     ),
-    "docs/README.md": ("D-082", "Tripo", "`gpt-6.1-sol`（reasoning effort `xhigh`）", "`gpt-6-astra`（reasoning effort `xhigh`）"),
-    "docs/workflow.md": ("### 2.3 3D authoring route", "D-082", "Tripo", "`gpt-6.1-sol`（reasoning effort `xhigh`）", "`gpt-6-astra`（reasoning effort `xhigh`）", "5回まで"),
+    "docs/README.md": ("D-082", "Tripo", "`gpt-6.1-sol`（reasoning effort `xhigh`）", "`gpt-6.3-astra`（reasoning effort `xhigh`）"),
+    "docs/workflow.md": ("### 2.3 3D authoring route", "D-082", "Tripo", "`gpt-6.1-sol`（reasoning effort `xhigh`）", "`gpt-6.3-astra`（reasoning effort `xhigh`）", "5回まで"),
     "docs/verification.md": ("authoringの経路（`claude`、`codex`", "`tripo`", "D-082"),
-    "specs/acceptance.md": ("Tripo", "`gpt-6-astra`（reasoning effort `xhigh`）", "authoringの経路", "D-082"),
-    "specs/architecture.md": ("Tripo", "`gpt-6-astra`（reasoning effort `xhigh`）", "D-082"),
+    "specs/acceptance.md": ("Tripo", "`gpt-6.3-astra`（reasoning effort `xhigh`）", "authoringの経路", "D-082"),
+    "specs/architecture.md": ("Tripo", "`gpt-6.3-astra`（reasoning effort `xhigh`）", "D-082"),
     "specs/product.md": ("### 5.1 3Dモデル制作方針", "Tripo", "D-082", "5回まで", "三角形5,000以下", "三角形30,000以下"),
-    "specs/decisions.md": ("## D-082: 3Dモデルの作成経路を、モデルの複雑さで選ぶ", "Related Issue: #318"),
+    "specs/decisions.md": ("## D-082: 3Dモデルの作成経路を、モデルの複雑さで選ぶ", "Related Issue: #318", "## D-109: 3Dモデルを作るCodexのmodelを、gpt-6.3-astraに変える"),
 }
 
 # Phrases of the superseded D-032 exclusivity. specs/decisions.md keeps D-032 as history.
@@ -91,6 +91,8 @@ forbidden = (
     "簡単なモデルや即効性を求める場合",
     "### Standard route: Tripo in the browser",
     "### Quick route: Claude or Codex `gpt-6-astra`",
+    # The model D-109 replaced; every guidance document names its successor.
+    "`gpt-6-astra`",
 )
 
 # #356: specs/product.md belongs to the app (tools/template-sync/ownership.json). An app that adopted the

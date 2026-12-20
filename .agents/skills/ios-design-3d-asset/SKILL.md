@@ -1,6 +1,6 @@
 ---
 name: ios-design-3d-asset
-description: Choose the iOS 3D authoring route by model complexity (D-082) — Claude in Blender for very simple shapes, the Codex loop (gpt-6.1-sol reference images and gpt-6-astra models, both xhigh) for simple models and simple part motion, and Tripo in the browser for complex or skeleton-rigged models — then integrate and verify the accepted asset against the app budgets. This repository adapter defers the authoring procedures to the shared Mac skill design-3d-asset.
+description: Choose the iOS 3D authoring route by model complexity (D-082) — Claude in Blender for very simple shapes, the Codex loop (gpt-6.1-sol reference images and gpt-6.3-astra models, both xhigh) for simple models and simple part motion, and Tripo in the browser for complex or skeleton-rigged models — then integrate and verify the accepted asset against the app budgets. This repository adapter defers the authoring procedures to the shared Mac skill design-3d-asset.
 ---
 
 # iOS 3D Assets
@@ -20,7 +20,7 @@ Choose one route per asset revision and record it in the Issue/PR evidence as `c
 | Route | Use it for | Who authors |
 | --- | --- | --- |
 | `claude` | A very simple shape: a few boxes, cylinders, or spheres with flat colors | Claude, in Blender |
-| `codex` | A simple model, and simple part motion (rotate, open, slide, extend) | Codex `gpt-6.1-sol` (reference images) and `gpt-6-astra` (model); Claude evaluates |
+| `codex` | A simple model, and simple part motion (rotate, open, slide, extend) | Codex `gpt-6.1-sol` (reference images) and `gpt-6.3-astra` (model); Claude evaluates |
 | `tripo` | A complex model that needs Tripo's quality, and any model that moves with a skeleton | The user or Claude, operating Tripo in the browser |
 
 ### Choosing the route
@@ -29,7 +29,7 @@ Before authoring, judge the model on four criteria and write the result and the 
 
 ### Codex models and limits
 
-A Codex handoff names Codex `gpt-6.1-sol` with reasoning effort `xhigh` for reference images and Codex `gpt-6-astra` with reasoning effort `xhigh` for the model, and the evidence records the actual model. When either model is unavailable, stop as `blocked:environment`; never substitute another model. Each evaluation loop allows At most 5 rounds; then stop and show the user the current result, and the user decides whether to continue or switch to Tripo.
+A Codex handoff names Codex `gpt-6.1-sol` with reasoning effort `xhigh` for reference images and Codex `gpt-6.3-astra` with reasoning effort `xhigh` for the model (D-109), and the evidence records the actual model. When either model is unavailable, stop as `blocked:environment`; never substitute another model. Each evaluation loop allows At most 5 rounds; then stop and show the user the current result, and the user decides whether to continue or switch to Tripo.
 
 ## Tripo safety
 
