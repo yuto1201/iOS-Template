@@ -87,7 +87,9 @@ codex_bin=$(ruby -e 'print File.realpath(ARGV.fetch(0))' "$codex_candidate" 2>/d
 [[ -f "$codex_bin" && ! -L "$codex_bin" && -x "$codex_bin" ]] || blocked_environment 'Codex launcher is not a regular executable'
 [[ $(/usr/bin/file -b "$codex_bin") == Mach-O* ]] || blocked_environment 'Codex launcher must be a native Mach-O executable'
 
-filesystem_profile="permissions.reviewer.filesystem={\":root\"=\"deny\",\":minimal\"=\"read\",\"$repo_root\"=\"read\",\"$repo_root/.artifacts\"=\"deny\",\"$git_dir\"=\"read\",\"$git_common\"=\"read\",\"$artifact_contract\"=\"read\",\"$artifact_head_root\"=\"read\"}"
+# #572: no deny entry for the .artifacts symlink. codex-cli 0.179.0 resolves it and lets it win over the nested
+# evidence reads; :root deny already covers the physical artifact store, which lies outside the worktree.
+filesystem_profile="permissions.reviewer.filesystem={\":root\"=\"deny\",\":minimal\"=\"read\",\"$repo_root\"=\"read\",\"$git_dir\"=\"read\",\"$git_common\"=\"read\",\"$artifact_contract\"=\"read\",\"$artifact_head_root\"=\"read\"}"
 review_home=$(mktemp -d "${TMPDIR:-/tmp}/ios-template-codex-review.XXXXXX")
 chmod 700 "$review_home"
 review_bin="$review_home/bin"

@@ -172,7 +172,7 @@ artifact_sibling_physical="$artifacts_physical/issues/${issue}9"
 artifact_head_physical="$artifact_issue_physical/$head_sha"
 artifact_contract_physical="$artifact_issue_physical/issue-contract.json"
 artifact_stale_head_physical="$artifact_issue_physical/$(printf 'f%.0s' {1..40})"
-sandbox_filesystem="permissions.reviewer.filesystem={\":root\"=\"deny\",\":minimal\"=\"read\",\"$repo_root\"=\"read\",\"$repo_root/.artifacts\"=\"deny\",\"$git_dir\"=\"read\",\"$git_common\"=\"read\",\"$artifact_contract_physical\"=\"read\",\"$artifact_head_physical\"=\"read\"}"
+sandbox_filesystem="permissions.reviewer.filesystem={\":root\"=\"deny\",\":minimal\"=\"read\",\"$repo_root\"=\"read\",\"$git_dir\"=\"read\",\"$git_common\"=\"read\",\"$artifact_contract_physical\"=\"read\",\"$artifact_head_physical\"=\"read\"}"
 reviewer_sandbox() {
   "$real_codex" sandbox -c 'default_permissions="reviewer"' -c 'permissions.reviewer.extends=":read-only"' -c "$sandbox_filesystem" -c 'permissions.reviewer.network={enabled=false}' -P reviewer -- "$@"
 }
@@ -180,6 +180,8 @@ reviewer_sandbox /bin/cat "$artifact_issue_physical/$head_sha/review-packet.json
 reviewer_sandbox /bin/cat "$artifact_contract_physical" >/dev/null
 reviewer_sandbox /bin/cat "$artifact_head_physical/review.diff" >/dev/null
 reviewer_sandbox /bin/cat "$artifact_head_physical/verify.json" >/dev/null
+reviewer_sandbox /bin/cat "$repo_root/.artifacts/issues/$issue/$head_sha/review-packet.json" >/dev/null
+reviewer_sandbox /bin/cat "$repo_root/.artifacts/issues/$issue/issue-contract.json" >/dev/null
 reviewer_sandbox /bin/cat "$repo_root/docs/README.md" >/dev/null
 mkdir -p "$artifact_sibling_physical"
 printf 'must-not-be-readable-by-reviewer\n' > "$artifact_sibling_physical/sentinel"
@@ -188,6 +190,16 @@ printf 'must-not-be-readable-by-reviewer\n' > "$artifact_stale_head_physical/sen
 assert_fails 'custom reviewer profile denies sibling Issue physical artifacts' reviewer_sandbox /bin/cat "$artifact_sibling_physical/sentinel"
 assert_fails 'custom reviewer profile denies sibling Issue artifacts through the linked lexical path' reviewer_sandbox /bin/cat "$artifact_sibling_lexical/sentinel"
 assert_fails 'custom reviewer profile denies stale Head artifacts' reviewer_sandbox /bin/cat "$artifact_stale_head_physical/sentinel"
+artifact_stale_head_lexical="$repo_root/.artifacts/issues/$issue/$(basename "$artifact_stale_head_physical")"
+artifact_state_lexical="$repo_root/.artifacts/issues/$issue/state.json"
+[[ ! -e "$artifact_issue_physical/state.json" ]] || { echo 'state.json sentinel would overwrite the fixture state' >&2; exit 1; }
+printf 'must-not-be-readable-by-reviewer\n' > "$artifact_issue_physical/state.json"
+# cat also fails on a missing file, so prove that the linked paths reach the sentinels first.
+[[ -s "$artifact_stale_head_lexical/sentinel" && -s "$artifact_state_lexical" ]] || { echo 'linked reviewer sentinels are missing' >&2; exit 1; }
+assert_fails 'custom reviewer profile denies stale Head artifacts through the linked lexical path' reviewer_sandbox /bin/cat "$artifact_stale_head_lexical/sentinel"
+assert_fails 'custom reviewer profile denies the same-Issue state file' reviewer_sandbox /bin/cat "$artifact_issue_physical/state.json"
+assert_fails 'custom reviewer profile denies the same-Issue state file through the linked lexical path' reviewer_sandbox /bin/cat "$artifact_state_lexical"
+rm -f "$artifact_issue_physical/state.json"
 assert_fails 'custom reviewer profile denies the retained CODEX_HOME sentinel' reviewer_sandbox /bin/cat "$fake_codex_home/sentinel"
 assert_fails 'custom reviewer profile denies absolute executable socket creation' reviewer_sandbox /usr/bin/ruby -rsocket -e 'Socket.new(Socket::AF_INET, Socket::SOCK_STREAM, 0); exit 0'
 
