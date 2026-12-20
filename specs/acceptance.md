@@ -13,7 +13,7 @@ Date: 2026-10-05
 - [ ] Unit TestとUI Testのサンプルが実行できる。
 - [ ] 日本語と英語を切り替えて主要画面を検証できる。
 - [ ] CodexとClaudeが同じ外部操作権限を持ち、設定済みアカウント／targetを照合する。
-- [ ] ClaudeとCodexの一般開発を同等に許可しつつ、3D asset authoringは共有`ios-design-3d-asset` skillにより、モデルの複雑さで経路を選び、ごく単純な形はClaude、単純なモデルと部品の単純な動きはCodexの`gpt-6.1-sol`と`gpt-6-astra`（reasoning effort `xhigh`）の往復、複雑なモデルと骨格で動くモデルはユーザーまたはClaudeがブラウザで操作するTripoへrouteされる（D-082）。
+- [ ] ClaudeとCodexの一般開発を同等に許可しつつ、3D asset authoringは共有`ios-design-3d-asset` skillにより、モデルの複雑さで経路を選び、ごく単純な形はClaude、単純なモデルと部品の単純な動きはCodexの`gpt-6.1-sol`と`gpt-6.3-astra`（reasoning effort `xhigh`）の往復、複雑なモデルと骨格で動くモデルはユーザーまたはClaudeがブラウザで操作するTripoへrouteされる（D-082）。
 - [ ] IssueからSquash Merge・Branch削除までのdry-run testが通る。
 - [ ] Delivery stageに応じて1条件、targeted部分集合、4条件を固定できる。
 - [ ] 条件付きUI Direction Gateが、必要なUI作業だけを明示選択まで停止し、Identity bootstrapと独立した非UI作業を停止しない。
