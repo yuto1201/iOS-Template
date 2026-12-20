@@ -174,34 +174,65 @@ artifact_contract_physical="$artifact_issue_physical/issue-contract.json"
 artifact_stale_head_physical="$artifact_issue_physical/$(printf 'f%.0s' {1..40})"
 sandbox_filesystem="permissions.reviewer.filesystem={\":root\"=\"deny\",\":minimal\"=\"read\",\"$repo_root\"=\"read\",\"$git_dir\"=\"read\",\"$git_common\"=\"read\",\"$artifact_contract_physical\"=\"read\",\"$artifact_head_physical\"=\"read\"}"
 reviewer_sandbox() {
-  "$real_codex" sandbox -c 'default_permissions="reviewer"' -c 'permissions.reviewer.extends=":read-only"' -c "$sandbox_filesystem" -c 'permissions.reviewer.network={enabled=false}' -P reviewer -- "$@"
+  "$sandbox_codex" sandbox -c 'default_permissions="reviewer"' -c 'permissions.reviewer.extends=":read-only"' -c "$sandbox_filesystem" -c 'permissions.reviewer.network={enabled=false}' -P reviewer -- "$@"
 }
-reviewer_sandbox /bin/cat "$artifact_issue_physical/$head_sha/review-packet.json" >/dev/null
-reviewer_sandbox /bin/cat "$artifact_contract_physical" >/dev/null
-reviewer_sandbox /bin/cat "$artifact_head_physical/review.diff" >/dev/null
-reviewer_sandbox /bin/cat "$artifact_head_physical/verify.json" >/dev/null
-reviewer_sandbox /bin/cat "$repo_root/.artifacts/issues/$issue/$head_sha/review-packet.json" >/dev/null
-reviewer_sandbox /bin/cat "$repo_root/.artifacts/issues/$issue/issue-contract.json" >/dev/null
-reviewer_sandbox /bin/cat "$repo_root/docs/README.md" >/dev/null
-mkdir -p "$artifact_sibling_physical"
-printf 'must-not-be-readable-by-reviewer\n' > "$artifact_sibling_physical/sentinel"
-mkdir -p "$artifact_stale_head_physical"
-printf 'must-not-be-readable-by-reviewer\n' > "$artifact_stale_head_physical/sentinel"
-assert_fails 'custom reviewer profile denies sibling Issue physical artifacts' reviewer_sandbox /bin/cat "$artifact_sibling_physical/sentinel"
-assert_fails 'custom reviewer profile denies sibling Issue artifacts through the linked lexical path' reviewer_sandbox /bin/cat "$artifact_sibling_lexical/sentinel"
-assert_fails 'custom reviewer profile denies stale Head artifacts' reviewer_sandbox /bin/cat "$artifact_stale_head_physical/sentinel"
-artifact_stale_head_lexical="$repo_root/.artifacts/issues/$issue/$(basename "$artifact_stale_head_physical")"
-artifact_state_lexical="$repo_root/.artifacts/issues/$issue/state.json"
-[[ ! -e "$artifact_issue_physical/state.json" ]] || { echo 'state.json sentinel would overwrite the fixture state' >&2; exit 1; }
-printf 'must-not-be-readable-by-reviewer\n' > "$artifact_issue_physical/state.json"
-# cat also fails on a missing file, so prove that the linked paths reach the sentinels first.
-[[ -s "$artifact_stale_head_lexical/sentinel" && -s "$artifact_state_lexical" ]] || { echo 'linked reviewer sentinels are missing' >&2; exit 1; }
-assert_fails 'custom reviewer profile denies stale Head artifacts through the linked lexical path' reviewer_sandbox /bin/cat "$artifact_stale_head_lexical/sentinel"
-assert_fails 'custom reviewer profile denies the same-Issue state file' reviewer_sandbox /bin/cat "$artifact_issue_physical/state.json"
-assert_fails 'custom reviewer profile denies the same-Issue state file through the linked lexical path' reviewer_sandbox /bin/cat "$artifact_state_lexical"
-rm -f "$artifact_issue_physical/state.json"
-assert_fails 'custom reviewer profile denies the retained CODEX_HOME sentinel' reviewer_sandbox /bin/cat "$fake_codex_home/sentinel"
-assert_fails 'custom reviewer profile denies absolute executable socket creation' reviewer_sandbox /usr/bin/ruby -rsocket -e 'Socket.new(Socket::AF_INET, Socket::SOCK_STREAM, 0); exit 0'
+probe_reviewer_sandbox() {
+  sandbox_codex=$1
+  reviewer_sandbox /bin/cat "$artifact_issue_physical/$head_sha/review-packet.json" >/dev/null
+  reviewer_sandbox /bin/cat "$artifact_contract_physical" >/dev/null
+  reviewer_sandbox /bin/cat "$artifact_head_physical/review.diff" >/dev/null
+  reviewer_sandbox /bin/cat "$artifact_head_physical/verify.json" >/dev/null
+  reviewer_sandbox /bin/cat "$repo_root/.artifacts/issues/$issue/$head_sha/review-packet.json" >/dev/null
+  reviewer_sandbox /bin/cat "$repo_root/.artifacts/issues/$issue/issue-contract.json" >/dev/null
+  reviewer_sandbox /bin/cat "$repo_root/docs/README.md" >/dev/null
+  mkdir -p "$artifact_sibling_physical"
+  printf 'must-not-be-readable-by-reviewer\n' > "$artifact_sibling_physical/sentinel"
+  mkdir -p "$artifact_stale_head_physical"
+  printf 'must-not-be-readable-by-reviewer\n' > "$artifact_stale_head_physical/sentinel"
+  assert_fails 'custom reviewer profile denies sibling Issue physical artifacts' reviewer_sandbox /bin/cat "$artifact_sibling_physical/sentinel"
+  assert_fails 'custom reviewer profile denies sibling Issue artifacts through the linked lexical path' reviewer_sandbox /bin/cat "$artifact_sibling_lexical/sentinel"
+  assert_fails 'custom reviewer profile denies stale Head artifacts' reviewer_sandbox /bin/cat "$artifact_stale_head_physical/sentinel"
+  artifact_stale_head_lexical="$repo_root/.artifacts/issues/$issue/$(basename "$artifact_stale_head_physical")"
+  artifact_state_lexical="$repo_root/.artifacts/issues/$issue/state.json"
+  [[ ! -e "$artifact_issue_physical/state.json" ]] || { echo 'state.json sentinel would overwrite the fixture state' >&2; exit 1; }
+  printf 'must-not-be-readable-by-reviewer\n' > "$artifact_issue_physical/state.json"
+  # cat also fails on a missing file, so prove that the linked paths reach the sentinels first.
+  [[ -s "$artifact_stale_head_lexical/sentinel" && -s "$artifact_state_lexical" ]] || { echo 'linked reviewer sentinels are missing' >&2; exit 1; }
+  assert_fails 'custom reviewer profile denies stale Head artifacts through the linked lexical path' reviewer_sandbox /bin/cat "$artifact_stale_head_lexical/sentinel"
+  assert_fails 'custom reviewer profile denies the same-Issue state file' reviewer_sandbox /bin/cat "$artifact_issue_physical/state.json"
+  assert_fails 'custom reviewer profile denies the same-Issue state file through the linked lexical path' reviewer_sandbox /bin/cat "$artifact_state_lexical"
+  rm -f "$artifact_issue_physical/state.json"
+  assert_fails 'custom reviewer profile denies the retained CODEX_HOME sentinel' reviewer_sandbox /bin/cat "$fake_codex_home/sentinel"
+  assert_fails 'custom reviewer profile denies absolute executable socket creation' reviewer_sandbox /usr/bin/ruby -rsocket -e 'Socket.new(Socket::AF_INET, Socket::SOCK_STREAM, 0); exit 0'
+  echo "PASS: reviewer sandbox probes on codex-cli $2"
+}
+codex_cli_version() {
+  local reported
+  reported=$("$1" --version) || return 1
+  [[ "$reported" =~ ^codex-cli\ ([0-9]+\.[0-9]+\.[0-9]+[-.0-9A-Za-z]*)$ ]] || return 1
+  printf '%s\n' "${BASH_REMATCH[1]}"
+}
+# #572: the nested evidence reads broke in codex-cli 0.179.0 and worked in 0.178.0, so an older CLI on PATH cannot
+# prove the fix. Each probed version is printed on its own fixed line, and the canonical record seals this output as
+# outputDigest (sha256 of stdout, a NUL byte, stderr), so the versions a run covered can be recomputed from it.
+# Recorded on 2026-12-20: 0.179.0 (on PATH) and 0.178.0 (standalone release beside it) both pass every probe;
+# see https://github.com/yuto1201/iOS-Template/issues/572#issuecomment-7888492225
+path_codex_version=$(codex_cli_version "$real_codex") || { echo 'Codex CLI version cannot be read' >&2; exit 1; }
+[[ $(printf '%s\n' 0.179.0 "$path_codex_version" | sort -V | head -n 1) == 0.179.0 ]] || { echo "sandbox probes need codex-cli 0.179.0 or later on PATH, found $path_codex_version" >&2; exit 1; }
+probe_reviewer_sandbox "$real_codex" "$path_codex_version"
+previous_codex=''
+physical_codex=$(ruby -e 'print File.realpath(ARGV.fetch(0))' "$real_codex")
+if [[ "$physical_codex" == */releases/*/bin/codex ]]; then
+  for candidate in "${physical_codex%/releases/*}"/releases/0.178.0-*/bin/codex; do
+    [[ -f "$candidate" && -x "$candidate" ]] && previous_codex=$candidate
+  done
+fi
+if [[ -n "$previous_codex" ]]; then
+  [[ $(codex_cli_version "$previous_codex") == 0.178.0 ]] || { echo 'the 0.178.0 release reports another version' >&2; exit 1; }
+  probe_reviewer_sandbox "$previous_codex" 0.178.0
+else
+  echo 'UNVERIFIED: codex-cli 0.178.0 is not installed, so the sandbox probes did not run on it'
+fi
 
 review_anchor='specs/acceptance.md#1'
 write_packet() {
